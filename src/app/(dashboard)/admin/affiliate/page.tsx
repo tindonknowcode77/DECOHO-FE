@@ -86,6 +86,7 @@ export default function AdminAffiliatePage() {
   const [commissionFile, setCommissionFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadResult, setUploadResult] = useState<any | null>(null);
+  const [dragTarget, setDragTarget] = useState<"click" | "commission" | null>(null);
 
   // State gán người nhận thủ công cho đơn hàng
   const [users, setUsers] = useState<SimpleUser[]>([]);
@@ -137,6 +138,23 @@ export default function AdminAffiliatePage() {
   const handleRefresh = () => {
     setRefreshing(true);
     fetchOverview();
+  };
+
+  const selectReportFile = (file: File | undefined, type: "click" | "commission") => {
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith(".csv")) {
+      toast.error("Chỉ hỗ trợ file CSV", { description: "Vui lòng chọn báo cáo có đuôi .csv từ Shopee." });
+      return;
+    }
+    if (type === "click") setClickFile(file);
+    else setCommissionFile(file);
+    setUploadResult(null);
+  };
+
+  const handleReportDrop = (event: React.DragEvent<HTMLDivElement>, type: "click" | "commission") => {
+    event.preventDefault();
+    setDragTarget(null);
+    selectReportFile(event.dataTransfer.files?.[0], type);
   };
 
   const handleOpenAssignModal = (ord: AdminOverviewData["recentOrders"][number]) => {
@@ -382,7 +400,13 @@ export default function AdminAffiliatePage() {
 
         <form onSubmit={handleUploadSubmit} className="mt-6 grid gap-5 md:grid-cols-2">
           {/* File 1: WebsiteClickReport */}
-          <div className="rounded-2xl border-2 border-dashed border-[#ded6c9] bg-[#fbf9f4] p-5 transition hover:border-[#2e6f5e] hover:bg-[#f7f3ec]">
+          <div
+            onDragEnter={(event) => { event.preventDefault(); setDragTarget("click"); }}
+            onDragOver={(event) => event.preventDefault()}
+            onDragLeave={() => setDragTarget(null)}
+            onDrop={(event) => handleReportDrop(event, "click")}
+            className={`rounded-2xl border-2 border-dashed bg-[#fbf9f4] p-5 transition hover:border-[#2e6f5e] hover:bg-[#f7f3ec] ${dragTarget === "click" ? "border-[#2e6f5e] bg-[#edf6f1]" : "border-[#ded6c9]"}`}
+          >
             <div className="flex items-center justify-between">
               <span className="rounded-full bg-[#f2efe6] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#708164]">
                 File 1 (Tùy chọn)
@@ -402,7 +426,7 @@ export default function AdminAffiliatePage() {
               type="file"
               accept=".csv"
               id="clickReportInput"
-              onChange={(e) => setClickFile(e.target.files?.[0] || null)}
+              onChange={(e) => selectReportFile(e.target.files?.[0], "click")}
               className="hidden"
             />
             <label
@@ -415,7 +439,13 @@ export default function AdminAffiliatePage() {
           </div>
 
           {/* File 2: AffiliateCommissionReport */}
-          <div className="rounded-2xl border-2 border-dashed border-[#ded6c9] bg-[#fbf9f4] p-5 transition hover:border-[#2e6f5e] hover:bg-[#f7f3ec]">
+          <div
+            onDragEnter={(event) => { event.preventDefault(); setDragTarget("commission"); }}
+            onDragOver={(event) => event.preventDefault()}
+            onDragLeave={() => setDragTarget(null)}
+            onDrop={(event) => handleReportDrop(event, "commission")}
+            className={`rounded-2xl border-2 border-dashed bg-[#fbf9f4] p-5 transition hover:border-[#2e6f5e] hover:bg-[#f7f3ec] ${dragTarget === "commission" ? "border-[#2e6f5e] bg-[#edf6f1]" : "border-[#ded6c9]"}`}
+          >
             <div className="flex items-center justify-between">
               <span className="rounded-full bg-[#e8f1ec] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#2e6f5e]">
                 File 2 (Khuyến nghị)
@@ -435,7 +465,7 @@ export default function AdminAffiliatePage() {
               type="file"
               accept=".csv"
               id="commissionReportInput"
-              onChange={(e) => setCommissionFile(e.target.files?.[0] || null)}
+              onChange={(e) => selectReportFile(e.target.files?.[0], "commission")}
               className="hidden"
             />
             <label
