@@ -84,14 +84,6 @@ const modules: ModuleConfig[] = [
     icon: Package,
   },
   {
-    id: "orders",
-    label: "Đơn hàng",
-    description: "Theo dõi và xử lý đơn đặt hàng trực tiếp trên hệ thống DECOHO",
-    endpoint: "/orders/admin/all",
-    group: "Thương mại",
-    icon: ShoppingBag,
-  },
-  {
     id: "affiliate",
     label: "Shopee Affiliate",
     description: "Nhập báo cáo CSV Shopee, đối soát hoa hồng và gán đơn người dùng",
@@ -308,8 +300,9 @@ export default function AdminCenterView() {
       return (
         <div className="space-y-8">
           {/* Top Hero Section: Isometric 3D MetricsBoard + KPI & Affiliate Command */}
-          <div className="grid gap-6 xl:grid-cols-12">
+          <div>
             {/* Left Column: Isometric 3D Metrics Board */}
+            {false && (
             <div className="flex flex-col justify-between rounded-3xl border border-[#ded6c9] bg-white p-5 shadow-xs sm:p-6 xl:col-span-5">
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
@@ -334,6 +327,7 @@ export default function AdminCenterView() {
                 />
               </div>
             </div>
+            )}
 
             {/* Right Column: Shopee Affiliate Banner + 4 Primary KPI Cards */}
             <div className="flex flex-col justify-between gap-6 xl:col-span-7">
@@ -363,6 +357,7 @@ export default function AdminCenterView() {
               </div>
 
               {/* 4 Main KPI Cards */}
+              {false && (
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-2">
                 <div className="rounded-3xl border border-[#ded6c9] bg-white p-5 shadow-xs transition hover:border-[#2e6f5e]/40 hover:shadow-md">
                   <div className="flex items-center justify-between">
@@ -464,6 +459,7 @@ export default function AdminCenterView() {
                   </div>
                 </div>
               </div>
+              )}
             </div>
           </div>
 
@@ -507,21 +503,8 @@ export default function AdminCenterView() {
                           <p className="truncate text-sm font-bold text-[#17211b]">
                             {prod.name}
                           </p>
-                          <p className="text-[11px] text-[#708164]">
-                            Đã bán: <strong>{prod.soldCount ?? 0}</strong> · Doanh thu:{" "}
-                            <strong>{(prod.revenue ?? 0).toLocaleString("vi-VN")} ₫</strong>
-                          </p>
                         </div>
                       </div>
-                      <span
-                        className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ${
-                          prod.stock <= 5
-                            ? "bg-amber-50 text-amber-800"
-                            : "bg-[#eef2e7] text-[#2e6f5e]"
-                        }`}
-                      >
-                        Kho: {prod.stock ?? 0}
-                      </span>
                     </div>
                   ))
                 )}
